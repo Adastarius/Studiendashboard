@@ -1,0 +1,39 @@
+from domain.pruefungsleistung import Pruefungsleistung
+from domain.enums import Pruefungsart
+
+class Modul:
+    def __init__(self, name: str, ects: int, pruefungsart: Pruefungsart):
+        self.name = name
+        self.ects = ects
+        self._pruefungsleistungen = []
+        self.fuege_pruefungsleistung_hinzu(pruefungsart)
+        
+
+    @property
+    def name(self) -> str:
+        return self._name
+
+    @name.setter
+    def name(self, value: str) -> None:
+        name = str(value).strip()
+        if name == "":
+            raise ValueError("Name muss angegeben werden")
+        self._name = name
+
+    @property
+    def ects(self) -> int:
+        return self._ects
+
+    @ects.setter
+    def ects(self, value: int) -> None:
+        if value <= 0:
+            raise ValueError("ECTS müssen über 0 sein")
+        self._ects = int(value)
+
+    @property
+    def pruefungsleistungen(self) -> list[Pruefungsleistung]:
+        return list(self._pruefungsleistungen)
+
+    def fuege_pruefungsleistung_hinzu(self, pruefungsart: Pruefungsart) -> None:
+        pruefungsleistung = Pruefungsleistung(pruefungsart = pruefungsart)
+        self._pruefungsleistungen.append(pruefungsleistung)
