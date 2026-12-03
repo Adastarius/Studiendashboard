@@ -2,12 +2,16 @@ from domain.pruefungsleistung import Pruefungsleistung
 from domain.enums import Pruefungsart
 
 class Modul:
-    def __init__(self, name: str, ects: int, pruefungsart: Pruefungsart):
+    def __init__(self, id: int, name: str, ects: int, pruefungsart: Pruefungsart):
+        self._id = id
         self.name = name
         self.ects = ects
         self._pruefungsleistungen = []
         self.fuege_pruefungsleistung_hinzu(pruefungsart)
         
+    @property
+    def id(self) -> int:
+        return self._id
 
     @property
     def name(self) -> str:

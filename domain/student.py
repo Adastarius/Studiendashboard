@@ -1,9 +1,11 @@
 import datetime
 from domain.modul import Modul
 from domain.belegung import Belegung
+from domain.studiengang import Studiengang
 
 class Student:
-    def __init__(self, name: str, matrikelnummer: str, studienbeginn: datetime.date):
+    def __init__(self, id: int, name: str, matrikelnummer: str, studienbeginn: datetime.date, studiengang: Studiengang):
+        self._id = id
         self.name = name
         self.matrikelnummer = matrikelnummer
         if isinstance(studienbeginn, datetime.date):
@@ -11,13 +13,23 @@ class Student:
         else:
             raise TypeError("Der Typ des Datums ist ungültig (Jahr, Monat, Tag).")
         self._belegungen = []
+        if isinstance(studiengang, Studiengang):
+            self._studiengang = studiengang
+        else:
+            raise TypeError("Der Typ des Studiengangs ist ungültig.")
 
+    @property
+    def id(self) -> int:
+        return self._id
+    
     @property
     def name(self) -> str:
         return self._name
 
     @name.setter
     def name(self, value: str) -> None:
+        if str(value).strip() == "":
+            raise ValueError("Der Name muss angegeben werden.")
         self._name = str(value).strip()
 
     @property
@@ -25,8 +37,10 @@ class Student:
         return self._matrikelnummer
 
     @matrikelnummer.setter
-    def matrikelnummer(self, matrikelnummer: str) -> None:
-        self._matrikelnummer = str(matrikelnummer).strip()
+    def matrikelnummer(self, value: str) -> None:
+        if str(value).strip() == "":
+            raise ValueError("Die matrikelnummer muss angegeben werden.")
+        self._matrikelnummer = str(value).strip()
 
     @property
     def studienbeginn(self) -> datetime.date:
@@ -39,6 +53,10 @@ class Student:
     @property
     def abgeschlossene_module(self) -> list[Modul]:
         return [belegung.modul for belegung in self._belegungen if belegung.ist_bestanden]
+
+    @property
+    def studiengang(self) -> Studiengang:
+        return self._studiengang
 
     def bestimme_semester(self, heute: datetime.date) -> int:
         dauer = heute - self._studienbeginn
@@ -53,10 +71,8 @@ class Student:
         for belegung in self._belegungen:
             if belegung.modul == modul and belegung.ist_bestanden:
                 raise ValueError("Das Modul wurde bereits bestanden.")
-
-        for belegung in self._belegungen:
             if belegung.ist_aktuell(heute) and belegung.modul == modul:
-                raise ValueError("Es exisitiert eine aktuelle Belegung für das Modul.")
+                raise ValueError("Es existiert eine aktuelle Belegung für das Modul.")
             
         belegung = Belegung(heute, modul)
         self._belegungen.append(belegung)
