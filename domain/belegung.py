@@ -1,6 +1,7 @@
 import datetime
 from domain.ergebnis import Ergebnis
 from domain.modul import Modul
+from domain.enums import Pruefungsart
 
 FRIST_TAGE = 365
 class Belegung: 
@@ -33,17 +34,22 @@ class Belegung:
     def ist_bestanden(self) -> bool:
         return any(ergebnis.bestanden for ergebnis in self._ergebnisse)
 
-    def fuege_ergebnis_hinzu(self, note: float, heute: datetime.date) -> None:
+    def fuege_ergebnis_hinzu(self, note: float, pruefungsdatum: datetime.date, pruefungsart: Pruefungsart) -> Ergebnis:
         if self.ist_bestanden:
             raise ValueError("Es liegt schon eine bestandene Prüfung vor.")
-        elif not self.ist_aktuell(heute):
-            raise ValueError(f"Seit Beginn der Belegung sind bereits mehr als {FRIST_TAGE} Tage vergangen.")
+        elif not self.ist_aktuell(pruefungsdatum):
+            raise ValueError(f"Seit Beginn der Belegung ist die Frist von {FRIST_TAGE} Tagen vergangen.")
+        elif not any(pruefungsart == pruefungsleistung.pruefungsart for pruefungsleistung in self.modul.pruefungsleistungen):
+            raise ValueError("Die Prüfungsart wurde nicht in den Prüfungsleistungen des Moduls gefunden.")
+        elif pruefungsdatum < self.belegt_am:
+            raise ValueError("Das Prüfungsdatum kann nicht vor dem Belegungsdatum des Moduls liegen.")
         else:
             versuch = len(self._ergebnisse) + 1
-            ergebnis = Ergebnis(note, versuch)
+            ergebnis = Ergebnis(float(note), versuch, pruefungsart, pruefungsdatum)
             self._ergebnisse.append(ergebnis)
+            return ergebnis
             
-    def ist_aktuell(self, heute: datetime.date) -> bool:
-        dauer = heute - self.belegt_am
+    def ist_aktuell(self, datum: datetime.date) -> bool:
+        dauer = datum - self.belegt_am
         dauer_in_tagen = dauer.days
         return dauer_in_tagen < FRIST_TAGE and not self.ist_bestanden

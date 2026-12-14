@@ -3,8 +3,7 @@ import sqlite3
 #Verbindung zur Datenbank/Falls Datenbank-Datei noch nicht vorhanden, wird sie erstellt
 connection = sqlite3.connect("database.db")
 
-#Einstellung um Foreign Keys zu aktivieren
-connection.execute("PRAGMA foreign_keys = ON")
+
 
 #Für das Senden von SQL-Commands
 cursor = connection.cursor()
@@ -17,7 +16,7 @@ cursor.execute("CREATE TABLE IF NOT EXISTS semester(id INTEGER PRIMARY KEY, numm
 cursor.execute("CREATE TABLE IF NOT EXISTS semester_modul(semester_id INTEGER NOT NULL REFERENCES semester(id) ON DELETE CASCADE, modul_id INTEGER NOT NULL REFERENCES modul(id) ON DELETE CASCADE, PRIMARY KEY(semester_id, modul_id))")
 cursor.execute("CREATE TABLE IF NOT EXISTS pruefungsleistung(id INTEGER PRIMARY KEY, pruefungsart TEXT NOT NULL CHECK (pruefungsart IN('KLAUSUR', 'PRAESENTATION', 'PORTFOLIO', 'WORKBOOK')), modul_id INTEGER NOT NULL REFERENCES modul(id) ON DELETE CASCADE)")
 cursor.execute("CREATE TABLE IF NOT EXISTS belegung(id INTEGER PRIMARY KEY, belegt_am TEXT NOT NULL, modul_id INTEGER NOT NULL REFERENCES modul(id) ON DELETE RESTRICT, student_id INTEGER NOT NULL REFERENCES student(id) ON DELETE CASCADE)")
-cursor.execute("CREATE TABLE IF NOT EXISTS ergebnis(id INTEGER PRIMARY KEY, note REAL NOT NULL CHECK (1.0 <= note AND note <= 5.0), versuch INTEGER NOT NULL CHECK (versuch >= 1), belegung_id INTEGER NOT NULL REFERENCES belegung(id) ON DELETE CASCADE, UNIQUE(belegung_id, versuch))")
+cursor.execute("CREATE TABLE IF NOT EXISTS ergebnis(id INTEGER PRIMARY KEY, note REAL NOT NULL CHECK (1.0 <= note AND note <= 5.0), versuch INTEGER NOT NULL CHECK (versuch >= 1), pruefungsart TEXT NOT NULL CHECK(pruefungsart IN('KLAUSUR', 'PRAESENTATION', 'PORTFOLIO', 'WORKBOOK')), belegung_id INTEGER NOT NULL REFERENCES belegung(id) ON DELETE CASCADE, UNIQUE(belegung_id, versuch))")
 
 #Beispieldaten
 cursor.execute("INSERT INTO studiengang (id, name, abschluss, regelstudienzeit) VALUES (1, 'Softwareentwicklung', 'BACHELOR', 6)")

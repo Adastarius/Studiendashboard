@@ -8,6 +8,15 @@ class Modul:
         self.ects = ects
         self._pruefungsleistungen = []
         self.fuege_pruefungsleistung_hinzu(pruefungsart)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Modul):
+            return NotImplemented
+        elif self is other:
+            return True
+        elif self.id is None or other.id is None:
+            return False
+        return self.id == other.id
         
     @property
     def id(self) -> int:
@@ -39,5 +48,7 @@ class Modul:
         return list(self._pruefungsleistungen)
 
     def fuege_pruefungsleistung_hinzu(self, pruefungsart: Pruefungsart) -> None:
+        if not isinstance(pruefungsart, Pruefungsart):
+            raise TypeError("Der Typ der Prüfungsart ist ungültig.")
         pruefungsleistung = Pruefungsleistung(pruefungsart = pruefungsart)
         self._pruefungsleistungen.append(pruefungsleistung)

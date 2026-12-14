@@ -1,12 +1,10 @@
 import tkinter as tk
-import sqlite3
 
 root = tk.Tk()
-root.title("Studiendashboard")
-connection = sqlite3.connect("database.db")
-name = connection.execute("SELECT name FROM student WHERE id = 1").fetchone()[0]
 
-welcome_message = tk.Label(root, text = f"Hallo {name}!").grid(row = 0, padx = 5, pady=20)
+
+
+welcome_message = tk.Label(root, text = "Hallo!").grid(row = 0, padx = 5, pady=20)
 semester = tk.Label(root, text = "Semester 1").grid(row = 1, column = 0, padx = 5, pady=5)
 average_grade_caption = tk.Label(root, text = "Notendurchschnitt").grid(row = 2, column = 1, padx=(150,20), pady=(30, 0))
 average_grade = tk.Label(root, text = "2,0").grid(row = 3, column = 1, padx=(150,20))
