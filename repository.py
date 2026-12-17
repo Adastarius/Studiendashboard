@@ -10,13 +10,31 @@ from domain.semester import Semester
 
 
 class Repository:
+    """Klasse für die Kommunikation mit der Datenbank. Kann Studenten oder Module anhand der ID laden, Belegungen
+    und Ergebnisse speichern und die Tabellen für die Datenbank erstellen."""
     def __init__(self, dateipfad: str):
+        """Erstellung eines Repositories
+        
+        Args:
+            dateipfad: Pfad der Datenbank
+        """
         self.connection = sqlite3.connect(dateipfad)
         #Einstellung um Foreign Keys zu aktivieren
         self.connection.execute("PRAGMA foreign_keys = ON")
         self.erstelle_tabellen()
 
     def lade_modul(self, modul_id: int) -> Modul:
+        """Laden eines Moduls anhand der ID aus der Datenbank
+        
+        Args:
+            modul_id: ID des Moduls
+        
+        Returns:
+            ein Modul-Objekt
+            
+        Raises:
+            ValueError: falls kein Modul oder keine Prüfungsleistung in dem Modul gefunden wurde
+        """
         with self.connection:
             cursor = self.connection.cursor()
 
@@ -28,12 +46,15 @@ class Repository:
             cursor.execute("SELECT pruefungsart FROM pruefungsleistung WHERE modul_id = ? ORDER BY id", (modul_id,))
             pruefungsleistungen = cursor.fetchall()
             if len(pruefungsleistungen) == 0:
-                raise ValueError(f"Es wurde keine Prüfungsleistung in dem Modul {modul_id} gefunden.")
+                raise ValueError(f"Es wurde keine Prüfungsleistung in dem Modul mit der ID: {modul_id} gefunden.")
+            #erste Prüfungsleistung extrahieren, mit der das Modul erstellt wird
             erste_zeile, *rest = pruefungsleistungen
+            #Umwandlung der Prüfungsart in einen Member der Enum zur Erstellung des Moduls
             pruefungsart = Pruefungsart[erste_zeile[0]]
 
             modul = Modul(modul_data[0], modul_data[1], modul_data[2], pruefungsart)
 
+            #restlichen Prüfungsleistungen hinzufügen
             for row in rest:
                 pruefungsart = Pruefungsart[row[0]]
                 modul.fuege_pruefungsleistung_hinzu(pruefungsart)
@@ -41,6 +62,7 @@ class Repository:
             return modul
 
     def erstelle_tabellen(self) -> None:
+        """Erstellen der Tabellen falls sie noch nicht existieren"""
         cursor = self.connection.cursor()
         cursor.execute("CREATE TABLE IF NOT EXISTS studiengang(id INTEGER PRIMARY KEY, name TEXT NOT NULL, abschluss TEXT NOT NULL CHECK (abschluss IN ('BACHELOR', 'MASTER')), regelstudienzeit INTEGER NOT NULL CHECK(regelstudienzeit >= 1))")
         cursor.execute("CREATE TABLE IF NOT EXISTS student(id INTEGER PRIMARY KEY, name TEXT NOT NULL, matrikelnummer TEXT NOT NULL UNIQUE, studienbeginn TEXT NOT NULL, studiengang_id INTEGER NOT NULL REFERENCES studiengang(id) ON DELETE RESTRICT)")
@@ -57,14 +79,30 @@ class Repository:
         self.connection.close()
 
     def lade_student(self, student_id: int) -> Student:
+        """Laden eines Studenten anhand der ID
+        
+        Args:
+            student_id: ID des Studenten
+            
+        Returns:
+            ein Student-Objekt
+        
+        Raises:
+            ValueError: falls kein Student mit der ID gefunden wurde, falls es Probleme beim Laden des Studiengangs gibt, falls
+            Fehler beim Buchen eines Moduls oder dem Hinzufügen eines Ergebnisses auftreten
+            TypeError: falls Typfehler beim Erstellen des Studenten, der Semester, der Module oder des Studiengangs auftreten
+        """
         with self.connection:
             cursor = self.connection.cursor()
             cursor.execute("SELECT id, name, matrikelnummer, studienbeginn, studiengang_id FROM student WHERE id = ?", (student_id, ))
             student_data = cursor.fetchone()
             if not student_data:
                 raise ValueError("Es wurde kein Student mit der ID gefunden.")
+            #Studiengang mit Semestern und Modulen laden
             studiengang = self._lade_studiengang(student_data[4])
             student = Student(student_data[0], student_data[1], student_data[2], datetime.date.fromisoformat(student_data[3]), studiengang)
+            
+            #Belegungen abfragen, um sie in student zu speichern und Ergebnisse hinzuzufügen
             cursor.execute("SELECT id, belegt_am, modul_id FROM belegung WHERE student_id = ? ORDER BY belegt_am, id", (student_id, ))
             belegungen = cursor.fetchall()
             for belegung_id, belegung_date, belegung_modul_id in belegungen:
@@ -74,9 +112,22 @@ class Repository:
                 ergebnisse = cursor.fetchall()
                 for ergebnis_note, ergebnis_pruefungsart, ergebnis_pruefungsdatum in ergebnisse:
                     belegung_hinzugefuegt.fuege_ergebnis_hinzu(ergebnis_note, datetime.date.fromisoformat(ergebnis_pruefungsdatum), Pruefungsart[ergebnis_pruefungsart])
-            return student
+        return student
 
     def _lade_studiengang(self, studiengang_id: int) -> Studiengang:
+        """Laden des Studiengangs mit der angegebenen ID (inklusive Semester und Module)
+        
+        Args:
+            studiengang_id: ID des Studiengangs
+            
+        Returns:
+            ein Studiengang-Objekt
+        
+        Raises:
+            ValueError: falls kein Studiengang, keine Semester oder keine Module gefunden wurden
+            TypeError: falls ein Typfehler in der Erstellung des Studiengangs, der Semester oder der
+            Module auftritt
+        """
         with self.connection:
             cursor = self.connection.cursor()
             cursor.execute("SELECT name, abschluss, regelstudienzeit FROM studiengang WHERE id = ?", (studiengang_id, ))
@@ -101,6 +152,15 @@ class Repository:
             return studiengang
 
     def speichere_belegung(self, belegung: Belegung, student_id: int) -> None:
+        """Speichert die Belegung eines Studenten in der Datenbank
+        
+        Args:
+            belegung: Belegung-Objekt
+            student_id: ID des Studenten
+            
+        Raises:
+            ValueError: falls das Modul, welches belegt werden soll, noch nicht gespeichert wurde
+        """
         if belegung.modul.id is None:
             raise ValueError("Das Modul der Belegung wurde noch nicht gespeichert (keine ID gefunden).")
         
@@ -109,11 +169,22 @@ class Repository:
             cursor.execute("INSERT INTO belegung (belegt_am, modul_id, student_id) VALUES (?, ?, ?)", (belegung.belegt_am.isoformat(), belegung.modul.id, student_id))
 
     def speichere_ergebnis(self, ergebnis: Ergebnis, student_id: int, modul_id: int) -> None:
+        """Speichert ein Ergebnis eines Studenten für eine Belegung
+        
+        Args:
+            ergebnis: Ergebnis-Objekt
+            student_id: ID des Studenten
+            modul_id: ID des Moduls
+            
+        Raises:
+            ValueError: falls keine Belegung für das Modul gefunden wurde
+        """
         with self.connection:
             cursor = self.connection.cursor()
+            #Abfrage nach der letzten Belegung für das Modul (aktuellste Belegung)
             cursor.execute("SELECT id FROM belegung WHERE modul_id = ? AND student_id = ? ORDER BY belegt_am DESC, id DESC LIMIT 1", (modul_id, student_id))
             zeile = cursor.fetchone()
             if zeile is None:
-                raise ValueError("Es wurde keine Belegung mit der Modul-ID des Studenten gefunden.")
+                raise ValueError("Es wurde keine Belegung mit der Modul-ID für den Studenten gefunden.")
             belegung_id = zeile[0]
             cursor.execute("INSERT INTO ergebnis (note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES (?, ?, ?, ?, ?)", (ergebnis.note, ergebnis.versuch, ergebnis.pruefungsart.name, ergebnis.pruefungsdatum.isoformat(), belegung_id))
