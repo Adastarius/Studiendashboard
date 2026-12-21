@@ -1,7 +1,15 @@
 from domain.enums import Pruefungsart
 
 class Pruefungsleistung:
+    """Klasse für die Prüfungsleistung eines Moduls"""
+
     def __init__(self, pruefungsart: Pruefungsart):
+        """Erstellen einer Prüfungsleistung
+        
+        Args:
+            pruefungsart: Member der Enum Pruefungsart
+        """
+        
         self.pruefungsart = pruefungsart
 
     @property

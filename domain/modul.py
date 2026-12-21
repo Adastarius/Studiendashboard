@@ -2,7 +2,16 @@ from domain.pruefungsleistung import Pruefungsleistung
 from domain.enums import Pruefungsart
 
 class Modul:
+    """Klasse für ein Modul, welches von Studenten belegt werden kann.
+    Enthält eine Methode zum Hinzufügen einer Prüfungsleistung. 'pruefungsleistungen'
+    ist eine Liste, da es mehrere Prüfungsleistungen geben könnte bzw. Alternativen.
+    """
+    
     def __init__(self, id: int, name: str, ects: int, pruefungsart: Pruefungsart):
+        """Erstellung eines Moduls, es wird eine leere Liste von Prüfungsleistungen erzeugt und
+        anschließend eine Prüfungsleistung hinzugefügt, da ein Modul mindestens eine Prüfungsleistung braucht.
+        """
+
         self._id = id
         self.name = name
         self.ects = ects
@@ -10,6 +19,21 @@ class Modul:
         self.fuege_pruefungsleistung_hinzu(pruefungsart)
 
     def __eq__(self, other: object) -> bool:
+        """Methode, um zwei Module zu vergleichen.
+        
+        Args:
+            other: ein Modul, welches mit diesem verglichen werden soll
+            
+        Returns:
+            einen Wahrheitswert, ob es sich um dasselbe Modul handelt.
+            Wenn das übergebene Objekt kein Modul ist, wird zurückgegeben, dass ein Vergleich für
+            diesen Fall nicht implementiert ist in dieser Klasse.
+            Liefert True, wenn die IDs der Module übereinstimmen oder es sich um dasselbe Objekt
+            im Speicher handelt (self is other, liefert True auch wenn noch keine ID vorliegt,
+            also das Modul-Objekt noch nicht gespeichert wurde). Wenn keine ID vorliegt und es sich nicht
+            um dasselbe Objekt handelt (im Fall davor geprüft), soll False zurückgegeben werden. 
+            
+        """
         if not isinstance(other, Modul):
             return NotImplemented
         elif self is other:
@@ -45,9 +69,19 @@ class Modul:
 
     @property
     def pruefungsleistungen(self) -> list[Pruefungsleistung]:
+        """Gibt eine Kopie der Liste der Prüfungsleistungen zurück"""
         return list(self._pruefungsleistungen)
 
     def fuege_pruefungsleistung_hinzu(self, pruefungsart: Pruefungsart) -> None:
+        """Methode, um eine Prüfungsleistung zum Modul hinzuzufügen
+        
+        Args:
+            pruefungsart: Art der Prüfung als Enum
+        
+        Raises:
+            TypeError: falls 'pruefungsart' kein Member der Enum Pruefungsart ist
+        """
+
         if not isinstance(pruefungsart, Pruefungsart):
             raise TypeError("Der Typ der Prüfungsart ist ungültig.")
         pruefungsleistung = Pruefungsleistung(pruefungsart = pruefungsart)

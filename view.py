@@ -71,7 +71,7 @@ class View:
         
         #der gesamte Inhalt im Canvas soll scrollbar sein
         self.inhalt.bind("<Configure>", lambda e: self.canvas.configure(scrollregion = self.canvas.bbox("all")))
-        #self.canvas.bind("<Configure>", self._passe_breite_an)
+        self.canvas.bind("<Configure>", self._passe_breite_an)
 
     def _passe_breite_an(self, event: tk.Event) -> None:
         self.canvas.itemconfigure(self.inhalt_id, width = event.width)
@@ -130,7 +130,7 @@ class View:
         if modul['status'] == "in Bearbeitung":
             tk.Button(parent, text= "Ergebnis erfassen", command = lambda m = modul: self.oeffne_ergebnis_dialog(student_id, m)).grid(row = zeile, column = 3)
         if modul['status'] == "bestanden":
-            tk.Label(parent, text = f"Note: {modul}")
+            tk.Label(parent, text = f"Note: {modul['note']}")
 
     def _formatiere_durchschnitt(self, durchschnitt: float | None) -> str:
         """Formatierung des Durchschnitts

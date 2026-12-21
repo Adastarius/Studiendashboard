@@ -107,11 +107,15 @@ class Repository:
             belegungen = cursor.fetchall()
             for belegung_id, belegung_date, belegung_modul_id in belegungen:
                 modul = self.lade_modul(belegung_modul_id)
-                belegung_hinzugefuegt = student.buche_modul(modul, datetime.date.fromisoformat(belegung_date))
-                cursor.execute("SELECT note, pruefungsart, pruefungsdatum FROM ergebnis WHERE belegung_id = ? ORDER BY versuch", (belegung_id, ))
-                ergebnisse = cursor.fetchall()
-                for ergebnis_note, ergebnis_pruefungsart, ergebnis_pruefungsdatum in ergebnisse:
-                    belegung_hinzugefuegt.fuege_ergebnis_hinzu(ergebnis_note, datetime.date.fromisoformat(ergebnis_pruefungsdatum), Pruefungsart[ergebnis_pruefungsart])
+                try:
+                    belegung_hinzugefuegt = student.buche_modul(modul, datetime.date.fromisoformat(belegung_date))
+                    cursor.execute("SELECT note, pruefungsart, pruefungsdatum FROM ergebnis WHERE belegung_id = ? ORDER BY versuch", (belegung_id, ))
+                    ergebnisse = cursor.fetchall()
+                    for ergebnis_note, ergebnis_pruefungsart, ergebnis_pruefungsdatum in ergebnisse:
+                        belegung_hinzugefuegt.fuege_ergebnis_hinzu(ergebnis_note, datetime.date.fromisoformat(ergebnis_pruefungsdatum), Pruefungsart[ergebnis_pruefungsart])
+                except ValueError as fehler:
+                    raise ValueError(f"Daten zur Belegung {belegung_id} sind fehlerhaft: {fehler}") from fehler
+            
         return student
 
     def _lade_studiengang(self, studiengang_id: int) -> Studiengang:
