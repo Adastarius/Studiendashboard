@@ -11,7 +11,7 @@ class Testdaten:
         self.repository = repository
     
     def erzeuge_testdaten(self) -> None:
-        """Erstellen von Testdaten"""
+        """Erstellen von Testdaten (wird ausgeführt, falls noch keine Daten vorhanden sind)"""
         cursor = self.repository.connection.cursor()
         cursor.execute("SELECT COUNT(*) FROM studiengang")
         if cursor.fetchone()[0] > 0:
@@ -57,14 +57,12 @@ class Testdaten:
         cursor.execute("INSERT INTO pruefungsleistung (id, pruefungsart, modul_id) VALUES (11, 'PRAESENTATION', 10)")
         cursor.execute("INSERT INTO pruefungsleistung (id, pruefungsart, modul_id) VALUES (12, 'KLAUSUR', 11)")
         cursor.execute("INSERT INTO pruefungsleistung (id, pruefungsart, modul_id) VALUES (13, 'WORKBOOK', 12)")
-        cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(1, '2026-01-01', 1, 1)")
-        cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(2, '2026-01-01', 2, 1)")
-        cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(3, '2026-01-01', 3, 1)")
-        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(1, 2.0, 1, 'KLAUSUR', '2026-02-02', 1)")
-        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(2, 5.0, 1,'KLAUSUR', '2026-03-03', 2)")
-        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(3, 4.0, 2, 'KLAUSUR', '2026-04-04', 2)")
-        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(4, 5.0, 1, 'KLAUSUR', '2026-04-04', 3)")
-
-        cursor.execute("UPDATE student SET studienbeginn = '2026-01-01' WHERE id = 1")
+        cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(1, '2026-10-01', 1, 1)")
+        cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(2, '2026-10-01', 2, 1)")
+        cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(3, '2026-10-01', 3, 1)")
+        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(1, 2.0, 1, 'KLAUSUR', '2026-10-02', 1)")
+        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(2, 5.0, 1,'KLAUSUR', '2026-110-03', 2)")
+        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(3, 4.0, 2, 'KLAUSUR', '2026-11-04', 2)")
+        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(4, 5.0, 1, 'KLAUSUR', '2026-11-04', 3)")
             
         self.repository.connection.commit()
