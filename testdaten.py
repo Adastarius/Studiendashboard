@@ -61,7 +61,7 @@ class Testdaten:
         cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(2, '2026-10-01', 2, 1)")
         cursor.execute("INSERT INTO belegung (id, belegt_am, modul_id, student_id) VALUES(3, '2026-10-01', 3, 1)")
         cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(1, 2.0, 1, 'KLAUSUR', '2026-10-02', 1)")
-        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(2, 5.0, 1,'KLAUSUR', '2026-110-03', 2)")
+        cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(2, 5.0, 1,'KLAUSUR', '2026-10-03', 2)")
         cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(3, 4.0, 2, 'KLAUSUR', '2026-11-04', 2)")
         cursor.execute("INSERT INTO ergebnis (id, note, versuch, pruefungsart, pruefungsdatum, belegung_id) VALUES(4, 5.0, 1, 'KLAUSUR', '2026-11-04', 3)")
             
