@@ -142,6 +142,13 @@ class View:
         return f"{durchschnitt:.2f}".replace(".", ",")
 
     def _formatiere_note(self, note: float | None) -> str:
+        """Formatieren der Note
+        
+        Args:
+            note
+            
+        Returns: Note als float oder None
+        """
         if note is None:
             return "-"
         return f"{note:.1f}".replace(".", ",")

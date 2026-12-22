@@ -135,6 +135,15 @@ class Controller:
             return "buchbar"
 
     def _ermittle_note_modul(self, student: Student, modul_id: int) -> float | None:
+        """Ermitteln der Note in einem bestandenen Modul
+        
+        Args:
+            student: Student-Objekt
+            modul_id: ID des Moduls
+            
+        Returns:
+            Note als float oder None bei keinem bestandenen Ergebnis
+        """
         for belegung in student.belegungen:
             if belegung.modul.id == modul_id:
                 for ergebnis in belegung.ergebnisse:
