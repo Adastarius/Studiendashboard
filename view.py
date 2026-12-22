@@ -13,7 +13,7 @@ class View:
         """
         self.root = root
         self.root.title("Studiendashboard")
-        self.root.geometry("1900x1200")
+        self.root.geometry("1200x800")
         self._erstelle_rahmen()
 
     def verbinde(self, on_buchen: Callable[[int, int], None], on_ergebnis_erfassen: Callable[[int, int, float, datetime.date, str], bool]) -> None:
@@ -62,10 +62,11 @@ class View:
 
         self.inhalt = tk.Frame(self.canvas)
         self.inhalt_id = self.canvas.create_window((0, 0), window = self.inhalt, anchor = "nw")
+        self.inhalt.columnconfigure(0, weight = 1)
         self.kopfzeile_rahmen = tk.Frame(self.inhalt)
-        self.kopfzeile_rahmen.grid(row = 0, sticky ="ew")
+        self.kopfzeile_rahmen.grid(row = 0)
         self.kennzahlen_rahmen = tk.Frame(self.inhalt)
-        self.kennzahlen_rahmen.grid(row = 1, sticky = "ew")
+        self.kennzahlen_rahmen.grid(row = 1)
         self.module_rahmen = tk.Frame(self.inhalt)
         self.module_rahmen.grid(row = 2, sticky="ew")
         
@@ -82,7 +83,7 @@ class View:
         Args:
             daten: Dictionary mit den Studenteninfos
         """
-        tk.Label(self.kopfzeile_rahmen, text = f"Hallo {daten['name']}", font = ("TkDefaultFont", 11, "bold")).grid(row = 0, column = 1, columnspan = 3)
+        tk.Label(self.kopfzeile_rahmen, text = f"Hallo {daten['name']}", font = ("TkDefaultFont", 11, "bold")).grid(row = 0, column = 0, columnspan = 3)
         tk.Label(self.kopfzeile_rahmen, text = f"Matrikelnummer: {daten['matrikelnummer']}").grid(row = 1, column = 0, padx = 50, pady = 50)
         tk.Label(self.kopfzeile_rahmen, text = f"Studiengang: {daten['studiengang']}").grid(row = 1, column = 1, padx = 50, pady = 50)
         tk.Label(self.kopfzeile_rahmen, text = f"Aktuelles Semester: {daten['aktuelles_semester']}").grid(row = 1, column = 2, padx = 50, pady = 50)
