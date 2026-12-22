@@ -123,14 +123,13 @@ class View:
             student_id: ID des Studenten
         """
         tk.Label(parent, text = modul['name']).grid(row = zeile, column = 0, padx = 20, pady = 20, sticky = "w")
-        tk.Label(parent, text = f"ECTS: {modul['ects']}").grid(row = zeile, column = 1, padx = 20, pady = 20)
-        tk.Label(parent, text = f"Status: {modul['status']}").grid(row = zeile, column = 2, padx = 20, pady = 20)
+        tk.Label(parent, text = f"ECTS: {modul['ects']}").grid(row = zeile, column = 1, padx = 40, pady = 20)
+        tk.Label(parent, text = f"Note: {self._formatiere_note(modul['note'])}").grid(row = zeile, column = 2, padx = 40, pady = 20)
+        tk.Label(parent, text = f"Status: {modul['status']}").grid(row = zeile, column = 3, padx = 40, pady = 20)
         if modul['status'] == "buchbar":
-            tk.Button(parent, text = "Buchen", command = lambda mid = modul['id']: self.on_buchen(student_id, mid)).grid(row = zeile, column = 3)
+            tk.Button(parent, text = "Buchen", command = lambda mid = modul['id']: self.on_buchen(student_id, mid)).grid(row = zeile, column = 4)
         if modul['status'] == "in Bearbeitung":
-            tk.Button(parent, text= "Ergebnis erfassen", command = lambda m = modul: self.oeffne_ergebnis_dialog(student_id, m)).grid(row = zeile, column = 3)
-        if modul['status'] == "bestanden":
-            tk.Label(parent, text = f"Note: {modul['note']}")
+            tk.Button(parent, text= "Ergebnis erfassen", command = lambda m = modul: self.oeffne_ergebnis_dialog(student_id, m)).grid(row = zeile, column = 4)
 
     def _formatiere_durchschnitt(self, durchschnitt: float | None) -> str:
         """Formatierung des Durchschnitts
@@ -141,6 +140,11 @@ class View:
         if durchschnitt is None:
             return "-"
         return f"{durchschnitt:.2f}".replace(".", ",")
+
+    def _formatiere_note(self, note: float | None) -> str:
+        if note is None:
+            return "-"
+        return f"{note:.1f}".replace(".", ",")
     
     def oeffne_ergebnis_dialog(self, student_id: int, modul: dict) -> None:
         """Erstellen eines Dialog-Fensters für das Erfassen eines Ergebnisses

@@ -105,12 +105,13 @@ class Controller:
                 for pruefungsleistung in modul.pruefungsleistungen:
                     pruefungsarten.append(pruefungsleistung.pruefungsart.name)
                 einzelnes_modul["pruefungsarten"] = pruefungsarten
-                einzelnes_modul["status"] = self.ermittle_status_modul(student, modul.id)
+                einzelnes_modul["status"] = self._ermittle_status_modul(student, modul.id)
+                einzelnes_modul["note"] = self._ermittle_note_modul(student, modul.id)
                 einzelnes_semester["module"].append(einzelnes_modul)
             daten["semester"].append(einzelnes_semester)
         self.view.zeige_daten(daten)
 
-    def ermittle_status_modul(self, student: Student, modul_id: int) -> str:
+    def _ermittle_status_modul(self, student: Student, modul_id: int) -> str:
         """Ermittelt den Status eines Moduls für einen Studenten.
         
         Args:
@@ -132,3 +133,11 @@ class Controller:
             return "in Bearbeitung"
         else:
             return "buchbar"
+
+    def _ermittle_note_modul(self, student: Student, modul_id: int) -> float | None:
+        for belegung in student.belegungen:
+            if belegung.modul.id == modul_id:
+                for ergebnis in belegung.ergebnisse:
+                    if ergebnis.bestanden:
+                        return ergebnis.note
+        return None
