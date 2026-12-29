@@ -96,9 +96,12 @@ class View:
         """
         abweichung = daten["abweichung"]
         farbe = "red" if abweichung < 0 else "green"
-        tk.Label(self.kennzahlen_rahmen, text = f"Durchschnitt: {self._formatiere_durchschnitt(daten['durchschnitt'])}").grid(row = 0, column = 0, padx = 60, pady = 50)
-        tk.Label(self.kennzahlen_rahmen, text = f"Gesammelte ECTS: {daten['gesammelte_ects']}/{daten['regelstudienzeit'] * 30}").grid(row = 0, column = 1, padx = (200, 50), pady = 50)
-        tk.Label(self.kennzahlen_rahmen, text = f"Abweichung (zu Soll-ECTS aus vorherigen Semestern): {daten['abweichung']:+d} ECTS", fg = farbe).grid(row = 0, column = 2, padx = 150, pady = 50)
+        tk.Label(self.kennzahlen_rahmen, text = f"Durchschnitt: {self._formatiere_durchschnitt(daten['durchschnitt'])}").grid(row = 0, column = 0, padx = 50, pady = 50)
+        tk.Label(self.kennzahlen_rahmen, text = f"Gesammelte ECTS: {daten['gesammelte_ects']}/{daten['regelstudienzeit'] * 30}").grid(row = 0, column = 1, padx = 50, pady = 50)
+        abweichung_rahmen = tk.Frame(self.kennzahlen_rahmen)
+        abweichung_rahmen.grid(row = 0, column = 2, padx = 50, pady = 50)
+        tk.Label(abweichung_rahmen, text = f"Abweichung: {daten['abweichung']:+d} ECTS", fg = farbe).grid(row = 0, column = 0)
+        tk.Button(abweichung_rahmen, text = "ⓘ", command = self.zeige_hinweis, relief = "flat").grid(row = 0, column = 1)
 
     def _zeige_semester(self, daten: dict) -> None:
         """Erstellt für jedes Semester in 'daten' ein Label und ruft für jedes darin enthaltene Modul _zeige_modul() auf
@@ -136,7 +139,10 @@ class View:
         """Formatierung des Durchschnitts
         
         Args:
-            durchschnitt: Durchschnitt als Float oder None (bei keinem abgegschlossenen Modul)
+            durchschnitt: Durchschnitt als Float oder None (bei keinem abgeschlossenen Modul)
+
+        Returns:
+            Durchschnitt als Text mit Komma oder "-" bei None
         """
         if durchschnitt is None:
             return "-"
@@ -148,7 +154,7 @@ class View:
         Args:
             note
             
-        Returns: Note als float oder None
+        Returns: Note als Text mit Komma oder "-" bei None
         """
         if note is None:
             return "-"
@@ -208,3 +214,9 @@ class View:
             falls None wird es innerhalb von root angezeigt
         """
         messagebox.showerror("Fehler", meldung, parent = parent if parent is not None else self.root)
+
+    def zeige_hinweis(self) -> None:
+        """Hinweisbox für Informationen zur Abweichung"""
+        messagebox.showinfo(title = "Info zur Abweichung", message = "Zeigt die Differenz aus den bisher gesammelten ECTS zu den Soll-ECTS aus den vorherigen Semestern." \
+        "Die Soll-ECTS des aktuellen Semestern werden dabei nicht berücksichtigt. Eine grüne Textfarbe bedeutet, dass mehr ECTS gesammelt wurden, als bisher verlangt." \
+        "Eine rote Textfarbe bedeutet einen Rückstand.", parent = self.root)
