@@ -70,10 +70,10 @@ class Controller:
     def lade_dashboard_daten(self, student_id: int) -> None:
         """Laden der Daten eines Studenten, um diese der View zu übergeben. Die Variable 'daten'
         ist ein Dictionary mit Infos zu einem Studenten, einer Liste aus Semestern (jedes als Dictionary)
-        seines/ihres Studiengangs und einer Liste aus Modulen (ebenfalls als Dictionaries) jedes Semesters.
+        seines Studiengangs und einer Liste aus Modulen (ebenfalls als Dictionaries) jedes Semesters.
         
         Args:
-            student_id: ID eines/einer Studierenden
+            student_id: ID eines Studenten
         
         Raises:
             ValueError: falls ein Student mit der ID nicht gefunden wurde,
@@ -112,7 +112,7 @@ class Controller:
         self.view.zeige_daten(daten)
 
     def _ermittle_status_modul(self, student: Student, modul_id: int) -> str:
-        """Ermittelt den Status eines Moduls für einen Studenten.
+        """Ermittelt den Status eines Moduls für einen Studenten
         
         Args:
             student: Student

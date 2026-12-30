@@ -17,7 +17,7 @@ class View:
         self._erstelle_rahmen()
 
     def verbinde(self, on_buchen: Callable[[int, int], None], on_ergebnis_erfassen: Callable[[int, int, float, datetime.date, str], bool]) -> None:
-        """Die View bekommt die Methoden für das Buchen eines Moduls bzw. das Erfassen eines Ergebnisses für die Buttons vom Controller,
+        """Die View bekommt die Methoden für das Buchen eines Moduls bzw. das Erfassen eines Ergebnisses vom Controller,
         ohne dass sie die Methoden kennt (Interface Segregation).
         
         Args:
@@ -34,6 +34,7 @@ class View:
         Args:
             daten: Dictionary mit den Daten des Studenten
         """
+        #entfernen der Elemente, um Platz für die neuen Daten zu schaffen
         for kind in self.kopfzeile_rahmen.winfo_children():
             kind.destroy()
         for kind in self.kennzahlen_rahmen.winfo_children():
@@ -53,29 +54,53 @@ class View:
         self.root.columnconfigure(0, weight = 1)
         self.root.rowconfigure(0, weight = 1)
 
+        #Teil des Hauptfensters neben der Scrollbar
         self.canvas = tk.Canvas(self.main_frame)
         self.canvas.pack(fill = "both", expand = True, side = "left")
 
+        #Teil des Hauptfensters neben dem Canvas
         self.scrollbar = tk.Scrollbar(self.main_frame, orient = "vertical", command = self.canvas.yview)
         self.scrollbar.pack(fill = "y", side = "right")
         self.canvas.configure(yscrollcommand = self.scrollbar.set)
 
+        #Rahmen für den Inhalt
         self.inhalt = tk.Frame(self.canvas)
+        #um den Inhaltsrahmen für die Anpassung der Breite zu referenzieren, wird dessen ID benötigt
         self.inhalt_id = self.canvas.create_window((0, 0), window = self.inhalt, anchor = "nw")
         self.inhalt.columnconfigure(0, weight = 1)
         self.kopfzeile_rahmen = tk.Frame(self.inhalt)
-        self.kopfzeile_rahmen.grid(row = 0)
+        self.kopfzeile_rahmen.grid(row = 0, sticky = "ew")
+        #Aufteilung der Spalten über die gesamte Breite des Rahmens
+        self.kopfzeile_rahmen.columnconfigure((0, 1, 2), weight = 1, uniform = "kennzahlen")
         self.kennzahlen_rahmen = tk.Frame(self.inhalt)
-        self.kennzahlen_rahmen.grid(row = 1)
+        self.kennzahlen_rahmen.grid(row = 1, sticky = "ew")
+        self.kennzahlen_rahmen.columnconfigure((0, 1, 2), weight = 1, uniform = "kennzahlen")
         self.module_rahmen = tk.Frame(self.inhalt)
         self.module_rahmen.grid(row = 2, sticky="ew")
         
-        #der gesamte Inhalt im Canvas soll scrollbar sein
+        #wenn sich die Größe des inneren Rahmens ändert, wird der Scrollbereich des Canvas angepasst
         self.inhalt.bind("<Configure>", lambda e: self.canvas.configure(scrollregion = self.canvas.bbox("all")))
+        #wenn sich die Größe des Canvas ändert, wird die Breite des inneren Rahmens auch angepasst
         self.canvas.bind("<Configure>", self._passe_breite_an)
 
+        #Scrollen mit dem Mausrad
+        self.canvas.bind_all("<MouseWheel>", self._scrollen)
+
     def _passe_breite_an(self, event: tk.Event) -> None:
+        """passt die Breite eines Rahmens an die Breite des Canvas an
+        
+        Args:
+            event: über das Ereignis <Configure> meldet das Canvas eine Größenänderung,
+            event.width liefert die Breite
+        """
         self.canvas.itemconfigure(self.inhalt_id, width = event.width)
+
+    def _scrollen(self, event: tk.Event) -> None:
+        """Scrollen mit dem Masurad
+        
+        Args:
+            event: ein Mouse-Event"""
+        self.canvas.yview_scroll(-int(event.delta / 120), "units")
 
     def _zeige_kopf(self, daten: dict) -> None:
         """Erstellt Label für die Studenteninfos im Kopfzeilen-Rahmen
@@ -84,9 +109,9 @@ class View:
             daten: Dictionary mit den Studenteninfos
         """
         tk.Label(self.kopfzeile_rahmen, text = f"Hallo {daten['name']}", font = ("TkDefaultFont", 11, "bold")).grid(row = 0, column = 0, columnspan = 3)
-        tk.Label(self.kopfzeile_rahmen, text = f"Matrikelnummer: {daten['matrikelnummer']}").grid(row = 1, column = 0, padx = 50, pady = 50)
-        tk.Label(self.kopfzeile_rahmen, text = f"Studiengang: {daten['studiengang']}").grid(row = 1, column = 1, padx = 50, pady = 50)
-        tk.Label(self.kopfzeile_rahmen, text = f"Aktuelles Semester: {daten['aktuelles_semester']}").grid(row = 1, column = 2, padx = 50, pady = 50)
+        tk.Label(self.kopfzeile_rahmen, text = f"Matrikelnummer: {daten['matrikelnummer']}").grid(row = 1, column = 0, pady = 50)
+        tk.Label(self.kopfzeile_rahmen, text = f"Studiengang: {daten['studiengang']}").grid(row = 1, column = 1, pady = 50)
+        tk.Label(self.kopfzeile_rahmen, text = f"Aktuelles Semester: {daten['aktuelles_semester']}").grid(row = 1, column = 2, pady = 50)
 
     def _zeige_kennzahlen(self, daten: dict) -> None:
         """Erstellt Label für die Anzeige von Durchschnitt, Abweichung und gesammelten ECTS im Kennzahlen-Rahmen
